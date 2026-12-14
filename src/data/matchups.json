@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "databaseVersion": "2026.12.14-0",
+  "databaseVersion": "2026.12.14-1",
   "lastResearchUpdate": "2026-12-14",
-  "notes": "No hero-versus-hero win rates have been verified yet. Entries below only carry sourced qualitative notes; scores come from the tier prior until real data is imported.",
+  "notes": "Hand-written entries only (sourced qualitative notes). Observed win rates for all recorded pairs are merged in from winrates.json at load time.",
   "matchups": [
     {
       "heroA": "black-panther",
@@ -12,7 +12,9 @@
       "sampleSize": null,
       "dataType": "unknown",
       "confidence": "low",
-      "heroAAdvantages": ["Named as a niche counter into Raveness by the Dice Throne Academy meta article (no figures given)."],
+      "heroAAdvantages": [
+        "Named as a niche counter into Raveness by the Dice Throne Academy meta article (no figures given)."
+      ],
       "heroBAdvantages": [],
       "heroAStrategy": [],
       "heroBStrategy": [],
@@ -22,7 +24,12 @@
       "recommendedCards": [],
       "commonMistakes": [],
       "sources": [
-        { "title": "Dice Throne Academy - Current Meta", "url": "https://dtacademy.dev/meta", "accessed": "2026-12-14", "note": "Qualitative statement only" }
+        {
+          "title": "Dice Throne Academy - Current Meta",
+          "url": "https://dtacademy.dev/meta",
+          "accessed": "2026-12-14",
+          "note": "Qualitative statement only"
+        }
       ],
       "lastUpdated": "2026-12-14",
       "rulesVersion": null

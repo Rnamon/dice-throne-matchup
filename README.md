@@ -20,7 +20,7 @@ The build uses relative URLs (`base: './'`), so any repository name works.
 ```
 npm install
 npm run dev        # http://localhost:5173 (also on your LAN)
-npm test           # 62 automated tests (engine, storage, imports, statistics)
+npm test           # 71 automated tests (engine, storage, imports, statistics)
 npm run typecheck
 npm run build      # production build in dist/
 npm run preview    # serve dist/ at http://localhost:4173
@@ -92,17 +92,22 @@ Sources actually used (accessed 2026-12-14):
 * Dice Throne Academy, *Current Meta* (https://dtacademy.dev/meta): tier list of all 45 heroes, the 29% Meta-vs-Struggles figure, and a handful of qualitative notes (shown, attributed, in the hero profiles). The page is **undated** and has **no sample sizes**.
 * The 45-hero roster and complexity ratings: your DT Matrix app.
 
+* Dice Throne Academy, *match statistics* (https://dtacademy.dev/stats), CSV export: 56,737 rows, of which 50,870 were usable (3,681 had no hero names, 2,162 were mirror matches, 24 had a winner that contradicted the scores). Matches run 2026-01-01 to 2026-11-29. Ties count as half a win. Imported with `node scripts/import-matches.mjs <csv>`, which rewrites `src/data/winrates.json`.
+  Caveats: these are community-recorded results. Win rate mixes hero strength with who plays the hero and how skilled they are, and the rules/errata version of each game is unknown. Pairs with few games are pulled toward the tier prior (25 phantom games), and the app shows how many games back each number.
+
 **Not done yet** (nothing was invented to fill the gap):
-* **No hero-versus-hero win rates are verified.** `dtacademy.dev/stats` offers a CSV of every match (`https://dtacademy.dev/stats-matches.csv`), but this build environment cannot reach that host. Download it and its win rates can be imported (see below).
 * **Ability, card and status-effect research is empty.** All strategy guides (early/mid/end game, dangerous abilities, card and dice priorities) show "not researched yet". The 132 priority matchups for Pyromancer, Forgemaster and Black Widow need the official leaflets, not memory.
 * **Rules version** is unspecified on every entry.
-* Encyclopedia fields still empty: win rate, recorded matches, archetype (except your three roles), status effects, upgrades, playing as/against.
+* Encyclopedia fields still empty: archetype (except your three roles), status effects, upgrades, playing as/against.
 * Only one pair carries a note (Black Panther into Raveness, qualitative, no score).
-Until real data is imported, every recommendation is labelled **LOW confidence** and says it rests on the tier list.
+Recommendations now rest on the observed win rates; confidence is lower for pairs with few games.
 
 ## Tournament mode and electronic aids
 History -> Events: name a tournament, lock your roster, record rounds, review opposing rosters, export CSV/JSON. Many events forbid electronic help during rounds: turn on **Preparation mode** in Settings (switches the live draft assistant off) and use Matchups -> *Print sheet* for a one-page paper reference. Always check your organiser's rules.
 
+## Versions
+The app version shows in Settings > About with its change log (`src/data/changelog.ts`). Each upload bumps `package.json` (`0.0.N`) and adds an entry (`0.0N`); a test keeps the two in step.
+
 ## Tests
-`npm test` runs 62 tests covering: 45 unique heroes; reciprocity of all 990 pairs; mirror = 50; familiarity values and clamping; the three strategy formulas and that the modes pick differently; all nine initial matchups and nine ban combinations; banned heroes never recommended; ties; missing data; identical rosters; all-unfavorable boards; a weak hero that counters all three; game-theory solutions (pure, matching pennies, rock-paper-scissors, cyclic selection where mixing beats both pure picks); overrides, history and draft persisting across reloads (fake IndexedDB); corrupt stored data; import validation; backup round-trip; personal statistics; CSV escaping.
+`npm test` runs 71 tests covering: 45 unique heroes; reciprocity of all 990 pairs; mirror = 50; familiarity values and clamping; the three strategy formulas and that the modes pick differently; all nine initial matchups and nine ban combinations; banned heroes never recommended; ties; missing data; identical rosters; all-unfavorable boards; a weak hero that counters all three; game-theory solutions (pure, matching pennies, rock-paper-scissors, cyclic selection where mixing beats both pure picks); overrides, history and draft persisting across reloads (fake IndexedDB); corrupt stored data; import validation; backup round-trip; personal statistics; CSV escaping; the imported win-rate data (990 pairs, totals add up, reciprocal scores, shrinkage maths); version and change-log consistency.
 Offline behaviour is checked by `scripts/offline-check.mjs`.

@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
 import { HERO_BY_ID, HEROES, heroName } from '../data/heroes';
 import { META_SOURCE } from '../data/meta';
+import { APP_VERSION, CHANGELOG } from '../data/changelog';
+import { WINRATE_META } from '../data/winrates';
 import type { HeroId, Mode } from '../engine/types';
 import { matchesToCsv } from '../engine/stats';
 import { BUILTIN_DB, useApp } from '../store/store';
@@ -46,6 +48,20 @@ export function SettingsScreen() {
 
   return (
     <section className="screen on pad">
+      <div className="card settings-sec">
+        <div className="eyebrow">About</div>
+        <div className="kvs mt">
+          <div className="kv"><span>Version</span><b>{APP_VERSION}</b></div>
+        </div>
+        <div className="sub-h">What changed</div>
+        {CHANGELOG.map((c) => (
+          <div key={c.version} className="mt">
+            <b>v{c.version}</b> <span className="hint">{c.date}</span>
+            <ul className="bul">{c.notes.map((n, i) => <li key={i}>{n}</li>)}</ul>
+          </div>
+        ))}
+      </div>
+
       <div className="card settings-sec">
         <div className="eyebrow">Rosters</div>
         <label htmlFor="ar">Active roster</label>
@@ -104,7 +120,9 @@ export function SettingsScreen() {
           <div className="kv"><span>Built-in database</span><b>{BUILTIN_DB.databaseVersion}</b></div>
           <div className="kv"><span>Last research update</span><b>{BUILTIN_DB.lastResearchUpdate ?? '-'}</b></div>
           <div className="kv"><span>Imported database</span><b>{importedDb ? `${importedDb.databaseVersion} (${importedDb.matchups.length})` : 'none'}</b></div>
-          <div className="kv"><span>Researched matchup entries</span><b>{BUILTIN_DB.matchups.length} of 990</b></div>
+          <div className="kv"><span>Pairs with recorded games</span><b>{BUILTIN_DB.matchups.filter((m) => (m.sampleSize ?? 0) > 0).length} of 990</b></div>
+          <div className="kv"><span>Games used</span><b>{WINRATE_META.rowsUsed.toLocaleString()}</b></div>
+          <div className="kv"><span>Games from</span><b>{WINRATE_META.firstMatch} to {WINRATE_META.lastMatch}</b></div>
           <div className="kv"><span>Your overrides</span><b>{overrides.length}</b></div>
         </div>
         <div className="rowbtns mt">

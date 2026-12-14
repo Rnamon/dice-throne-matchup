@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { EXPANSIONS, HEROES, HERO_BY_ID, heroName } from '../data/heroes';
 import { SOURCED_NOTES, META_SOURCE, TIER_LABEL } from '../data/meta';
+import { heroRecord } from '../data/winrates';
 import type { HeroId, Tier } from '../engine/types';
 import { getCell } from '../engine/scoring';
 import { useApp } from '../store/store';
@@ -28,6 +29,7 @@ function Profile({ id, onClose }: { id: HeroId | null; onClose: () => void }) {
 
   if (!id) return <Sheet open={false} onClose={onClose}>{null}</Sheet>;
   const h = HERO_BY_ID[id];
+  const rec = heroRecord(id);
   const sourced = SOURCED_NOTES.filter((n) => n.heroId === id);
   const f = familiarity[id] ?? 3;
   const NR = <span className="none">Not researched yet</span>;
@@ -43,8 +45,8 @@ function Profile({ id, onClose }: { id: HeroId | null; onClose: () => void }) {
               <div className="kv"><span>Expansion</span><b>{h.expansion}</b></div>
               <div className="kv"><span>Complexity</span><b>{h.complexity} / 6</b></div>
               <div className="kv"><span>Tier</span><b>{TIER_LABEL[h.tier]}</b></div>
-              <div className="kv"><span>Win rate</span><b>No data</b></div>
-              <div className="kv"><span>Recorded matches</span><b>0</b></div>
+              <div className="kv"><span>Win rate (all recorded games)</span><b>{rec ? `${(rec.winRate * 100).toFixed(1)}%` : 'No data'}</b></div>
+              <div className="kv"><span>Recorded games</span><b>{rec ? rec.games.toLocaleString() : 0}</b></div>
             </div>
           </div>
         </div>

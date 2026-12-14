@@ -2,6 +2,7 @@ import { createStore } from 'zustand/vanilla';
 import { useStore } from 'zustand';
 import { HERO_BY_ID } from '../data/heroes';
 import builtin from '../data/matchups.json';
+import { observedEntries } from '../data/winrates';
 import type { EngineContext, HeroId, MatchupDatabase, MatchupEntry, Mode, Roster } from '../engine/types';
 import { buildDb, pairKey } from '../engine/scoring';
 import { validateBackup, validateMatchupDb } from '../engine/validate';
@@ -12,7 +13,19 @@ import {
 } from './model';
 
 const PREFS_KEY = 'dtm-prefs-v1';
-export const BUILTIN_DB = builtin as unknown as MatchupDatabase;
+const HANDWRITTEN = builtin as unknown as MatchupDatabase;
+/** Built-in database = observed win rates for every recorded pair, with hand-written entries layered on top (notes, guides). */
+export const BUILTIN_DB: MatchupDatabase = (() => {
+  const m = new Map<string, MatchupEntry>();
+  for (const e of observedEntries()) m.set(pairKey(e.heroA, e.heroB), e);
+  for (const h of HANDWRITTEN.matchups) {
+    const k = pairKey(h.heroA, h.heroB);
+    const o = m.get(k);
+    // keep the observed numbers, take the written content from the hand-written entry
+    m.set(k, o ? { ...h, observedWinRate: o.observedWinRate, sampleSize: o.sampleSize, dataType: o.dataType, confidence: o.confidence, sources: [...o.sources, ...h.sources] } : h);
+  }
+  return { ...HANDWRITTEN, matchups: [...m.values()] };
+})();
 
 const uid = (): string => (globalThis.crypto?.randomUUID ? globalThis.crypto.randomUUID() : `id-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`);
 
